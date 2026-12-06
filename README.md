@@ -17,6 +17,8 @@
 [![Elemental W Web](https://img.shields.io/badge/Elemental_W-Web_Live-FAFF00?style=for-the-badge&logo=googlechrome&logoColor=0D0D00)](https://brianperez22.github.io/ElementalW-Proyect/)
 [![Elemental W Repo](https://img.shields.io/badge/Elemental_W-GitHub_Repo-FAFF00?style=for-the-badge&logo=github&logoColor=0D0D00)](https://github.com/BrianPerez22/ElementalW-Proyect)
 [![2048-Petal](https://img.shields.io/badge/2048--Petal-Repo_Game-FAFF00?style=for-the-badge&logo=github&logoColor=0D0D00)](https://github.com/BrianPerez22/2048-Petal)
+[![Tabla Periodica W](https://img.shields.io/badge/Tabla_Periodica_W-Explora-FAFF00?style=for-the-badge&logo=github&logoColor=0D0D00)](https://github.com/BrianPerez22/TablaPeriodicaW)
+[![BR Neon Arcade](https://img.shields.io/badge/BR_Neon_Arcade-Minigames-FAFF00?style=for-the-badge&logo=github&logoColor=0D0D00)](https://github.com/BrianPerez22/brneon-arcade)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-bperezh11-FAFF00?style=for-the-badge&logo=linkedin&logoColor=0D0D00)](https://www.linkedin.com/in/bperezh11/)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--5827--3394-FAFF00?style=for-the-badge&logo=orcid&logoColor=0D0D00)](https://orcid.org/0009-0003-5827-3394)
 [![Credly](https://img.shields.io/badge/Credly-Badges-FAFF00?style=for-the-badge&logo=credly&logoColor=0D0D00)](https://www.credly.com/users/bperezh/badges/credly)
@@ -156,12 +158,34 @@ Reinterpretación botánica del legendario 2048 donde los números se convierten
 
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+
+#### <img src="./icons/flask.svg" width="16" style="vertical-align:middle"/> [Tabla Periodica W](https://github.com/BrianPerez22/TablaPeriodicaW)
+**Proyecto interactivo de química**
+
+Un proyecto para explorar la tabla periódica y acercarse a los elementos de forma interactiva.
+
+- 🧪 **Repositorio:** [BrianPerez22/TablaPeriodicaW](https://github.com/BrianPerez22/TablaPeriodicaW)
+
+</td>
+<td width="50%" valign="top">
+
+#### <img src="./icons/rocket.svg" width="16" style="vertical-align:middle"/> [BR Neon Arcade](https://github.com/BrianPerez22/brneon-arcade)
+**Minijuegos con estética neon**
+
+Un espacio de juegos arcade que reúne diversión y experimentación visual.
+
+- 🕹️ **Repositorio:** [BrianPerez22/brneon-arcade](https://github.com/BrianPerez22/brneon-arcade)
+
+</td>
+</tr>
 </table>
 
 ---
 
 <div align="center">
-  <img src="./2048-terminal.svg" alt="2048 petal dvd screensaver infinito" width="100%"/>
+  <img src="./2048-terminal.svg" alt="Animación SVG de Chispa atrapando margaritas y esquivando espinas en Chispa Catch" width="100%"/>
 </div>
 
 ---

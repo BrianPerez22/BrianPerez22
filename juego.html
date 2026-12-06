@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a08">
+  <title>Chispa Catch — Minijuego de Brian</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #090a08;
+      color: #f7f8f2;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #090a08;
+      --panel: #11130f;
+      --line: #272a20;
+      --muted: #9a9d8e;
+      --lime: #e8ff43;
+      --lime-dim: #b7c93a;
+      --coral: #ff7468;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -30%, #272a14 0, transparent 56%),
+        var(--ink);
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(100% - 40px, 920px);
+      margin: 0 auto;
+      padding: 28px 0 34px;
+    }
+
+    .topbar, .brand, .scoreboard, .game-heading, .controls, .mobile-controls, .footer {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar, .game-heading, .footer { justify-content: space-between; }
+
+    .topbar { margin-bottom: 48px; }
+
+    .brand { gap: 11px; }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid #596126;
+      border-radius: 12px;
+      background: #1b1e11;
+      color: var(--lime);
+      font-size: 20px;
+      box-shadow: 0 0 24px #e8ff4312;
+    }
+
+    .brand-name { font-size: 13px; font-weight: 750; letter-spacing: .12em; }
+    .brand-caption { margin-top: 3px; color: var(--muted); font-size: 10px; letter-spacing: .13em; }
+
+    .back-link {
+      color: #c2c5b6;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--lime); }
+
+    .intro { margin-bottom: 22px; text-align: center; }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--lime-dim);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 6vw, 52px);
+      font-weight: 780;
+      letter-spacing: -.055em;
+      line-height: 1.05;
+    }
+
+    h1 span { color: var(--lime); }
+
+    .intro-copy {
+      max-width: 460px;
+      margin: 12px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .game-shell {
+      overflow: hidden;
+      border: 1px solid #343728;
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 24px 80px #0008, 0 0 50px #e8ff4308;
+    }
+
+    .game-heading {
+      min-height: 76px;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .game-name { font-size: 13px; font-weight: 740; letter-spacing: .08em; }
+    .game-subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; }
+
+    .scoreboard { gap: 10px; }
+
+    .stat {
+      min-width: 74px;
+      padding: 8px 12px;
+      border: 1px solid #2b2e23;
+      border-radius: 10px;
+      background: #0c0e0a;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .stat-value { color: #f7f8f2; font-size: 17px; font-variant-numeric: tabular-nums; font-weight: 760; }
+    .stat-score .stat-value { color: var(--lime); }
+
+    .board {
+      position: relative;
+      height: clamp(290px, 48vw, 390px);
+      min-height: 290px;
+      background:
+        radial-gradient(ellipse at 50% 110%, #dfff4210 0, transparent 58%),
+        linear-gradient(#0b0d09, #0d100a);
+    }
+
+    .board::before {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(#c6d66509 1px, transparent 1px), linear-gradient(90deg, #c6d66509 1px, transparent 1px);
+      background-size: 34px 34px;
+      content: "";
+      mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 90%, transparent);
+      pointer-events: none;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #090a08a6;
+      text-align: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .overlay[hidden] { display: none; }
+
+    .overlay-card { max-width: 340px; }
+    .overlay-flower { margin-bottom: 9px; color: var(--lime); font-size: 37px; filter: drop-shadow(0 0 18px #e8ff4366); }
+    .overlay h2 { margin: 0; font-size: clamp(24px, 4vw, 31px); letter-spacing: -.04em; }
+    .overlay p { margin: 9px 0 19px; color: #b4b8a8; font-size: 13px; line-height: 1.55; }
+
+    .primary-button {
+      min-height: 43px;
+      padding: 0 23px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--lime);
+      color: #171a0d;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 5px 25px #e8ff4326;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .primary-button:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #e8ff4340; }
+    .primary-button:focus-visible, .secondary-button:focus-visible, .mobile-controls button:focus-visible, .back-link:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .game-footer {
+      display: flex;
+      min-height: 62px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .instructions { color: #a9ad9e; font-size: 11px; line-height: 1.5; }
+    .instructions strong { color: #ecefdf; font-weight: 650; }
+    .controls { gap: 8px; }
+
+    .secondary-button {
+      min-height: 35px;
+      padding: 0 12px;
+      border: 1px solid #36392c;
+      border-radius: 9px;
+      background: #171912;
+      color: #d7dacd;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .secondary-button:hover { border-color: #747d3b; color: var(--lime); }
+
+    .mobile-controls { display: none; justify-content: center; gap: 12px; padding: 13px; border-top: 1px solid var(--line); }
+
+    .mobile-controls button {
+      width: 58px;
+      height: 45px;
+      border: 1px solid #444832;
+      border-radius: 12px;
+      background: #1a1d11;
+      color: var(--lime);
+      cursor: pointer;
+      font-size: 18px;
+      touch-action: manipulation;
+    }
+
+    .mobile-controls button:active { background: #31371b; }
+
+    .footer { margin-top: 17px; color: #777b6d; font-size: 10px; }
+    .footer span:last-child { color: #9ca08d; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    @media (max-width: 600px) {
+      .page { width: min(100% - 24px, 500px); padding-top: 17px; }
+      .topbar { margin-bottom: 34px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .back-link { font-size: 11px; }
+      .intro-copy { max-width: 340px; font-size: 13px; }
+      .game-heading { min-height: 68px; padding: 11px 12px; }
+      .game-name { font-size: 11px; }
+      .game-subtitle { font-size: 10px; }
+      .scoreboard { gap: 5px; }
+      .stat { min-width: 54px; padding: 7px 6px; border-radius: 8px; }
+      .stat-label { font-size: 8px; }
+      .stat-value { font-size: 15px; }
+      .board { height: min(55vh, 390px); min-height: 270px; }
+      .game-footer { align-items: flex-start; padding: 12px; }
+      .instructions { max-width: 210px; font-size: 10px; }
+      .controls { flex-shrink: 0; }
+      .secondary-button { min-height: 33px; padding: 0 9px; font-size: 10px; }
+      .mobile-controls { display: flex; }
+      .footer { gap: 12px; font-size: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand" aria-label="Brian Pérez, minijuegos">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <div>
+          <div class="brand-name">BRIAN PÉREZ</div>
+          <div class="brand-caption">JUEGOS PEQUEÑOS, IDEAS GRANDES</div>
+        </div>
+      </div>
+      <a class="back-link" href="https://github.com/BrianPerez22/BrianPerez22">← Volver al perfil</a>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Un minijuego para una pausa</p>
+      <h1 id="page-title">Chispa <span>Catch</span></h1>
+      <p class="intro-copy">Ayuda a Chispa a recoger margaritas antes de que acabe el tiempo. ¡Cuidado con las espinas!</p>
+    </section>
+
+    <section class="game-shell" aria-label="Juego Chispa Catch">
+      <div class="game-heading">
+        <div>
+          <div class="game-name">🌼 CHISPA CATCH</div>
+          <div class="game-subtitle">Atrapa flores · esquiva espinas</div>
+        </div>
+        <div class="scoreboard" aria-label="Marcador">
+          <div class="stat stat-score"><span class="stat-label">Puntos</span><span class="stat-value" id="score">0</span></div>
+          <div class="stat"><span class="stat-label">Tiempo</span><span class="stat-value" id="timer">30</span></div>
+          <div class="stat"><span class="stat-label">Vidas</span><span class="stat-value" id="lives">♥♥♥</span></div>
+        </div>
+      </div>
+
+      <div class="board" id="board">
+        <canvas id="game" tabindex="0" aria-label="Zona de juego. Usa las flechas o A y D para mover a Chispa, o mueve el puntero. Atrapa margaritas y evita las espinas.">
+          Tu navegador no admite el lienzo del juego.
+        </canvas>
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <div class="overlay-flower" aria-hidden="true">✿</div>
+            <h2 id="overlay-title">¡Vamos a jugar!</h2>
+            <p id="overlay-copy">Atrapa margaritas para sumar puntos. Esquiva las espinas: tienes tres vidas y 30 segundos.</p>
+            <button class="primary-button" id="start-button" type="button">Empezar partida</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-footer">
+        <div class="instructions"><strong>← →</strong> o <strong>A / D</strong> para moverte · También puedes usar el ratón o tocar la zona de juego.</div>
+        <div class="controls">
+          <button class="secondary-button" id="restart-button" type="button" aria-label="Reiniciar partida">↻ Reiniciar</button>
+        </div>
+      </div>
+      <div class="mobile-controls" aria-label="Controles táctiles">
+        <button id="left-button" type="button" aria-label="Mover a la izquierda">←</button>
+        <button id="right-button" type="button" aria-label="Mover a la derecha">→</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Hecho con curiosidad, código y un toque de Chispa.</span>
+      <span id="best-score">Mejor: 0</span>
+    </footer>
+    <p id="announcer" class="visually-hidden" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const board = document.getElementById("board");
+      const overlay = document.getElementById("overlay");
+      const overlayTitle = document.getElementById("overlay-title");
+      const overlayCopy = document.getElementById("overlay-copy");
+      const startButton = document.getElementById("start-button");
+      const scoreDisplay = document.getElementById("score");
+      const timerDisplay = document.getElementById("timer");
+      const livesDisplay = document.getElementById("lives");
+      const bestDisplay = document.getElementById("best-score");
+      const announcer = document.getElementById("announcer");
+
+      const game = {
+        mode: "ready",
+        score: 0,
+        best: 0,
+        lives: 3,
+        timeLeft: 30,
+        elapsed: 0,
+        spawnClock: 0,
+        playerX: 0,
+        width: 0,
+        height: 0,
+        items: [],
+        lastFrame: 0
+      };
+
+      function resizeCanvas() {
+        const bounds = board.getBoundingClientRect();
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        game.width = bounds.width;
+        game.height = bounds.height;
+        canvas.width = Math.round(bounds.width * ratio);
+        canvas.height = Math.round(bounds.height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        game.playerX = clamp(game.playerX || game.width / 2, 28, game.width - 28);
+        draw();
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function updateHud() {
+        scoreDisplay.textContent = String(game.score);
+        timerDisplay.textContent = String(Math.ceil(game.timeLeft));
+        livesDisplay.textContent = "♥".repeat(game.lives) + "♡".repeat(3 - game.lives);
+        bestDisplay.textContent = `Mejor: ${game.best}`;
+      }
+
+      function startGame() {
+        game.mode = "playing";
+        game.score = 0;
+        game.lives = 3;
+        game.timeLeft = 30;
+        game.elapsed = 0;
+        game.spawnClock = 0;
+        game.items = [];
+        game.playerX = game.width / 2;
+        game.lastFrame = performance.now();
+        overlay.hidden = true;
+        canvas.focus({ preventScroll: true });
+        announcer.textContent = "Partida iniciada. Atrapa margaritas y esquiva las espinas.";
+        updateHud();
+      }
+
+      function finishGame(message) {
+        if (game.mode !== "playing") return;
+        game.mode = "over";
+        overlayTitle.textContent = "¡Fin de la partida!";
+        overlayCopy.textContent = `${message} Hiciste ${game.score} ${game.score === 1 ? "punto" : "puntos"}.`;
+        startButton.textContent = "Jugar de nuevo";
+        overlay.hidden = false;
+        announcer.textContent = `Partida terminada. Puntuación: ${game.score}.`;
+      }
+
+      function spawnItem() {
+        const roll = Math.random();
+        const type = roll < 0.2 ? "thorn" : roll > 0.91 ? "star" : "flower";
+        game.items.push({
+          x: 24 + Math.random() * Math.max(1, game.width - 48),
+          y: -20,
+          speed: 105 + Math.random() * 55 + game.elapsed * 2.2,
+          type,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function movePlayer(delta) {
+        if (game.mode !== "playing") return;
+        game.playerX = clamp(game.playerX + delta, 28, game.width - 28);
+      }
+
+      function drawFlower(x, y, radius, color, rotation = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.fillStyle = color;
+        for (let petal = 0; petal < 8; petal++) {
+          ctx.rotate(Math.PI / 4);
+          ctx.beginPath();
+          ctx.ellipse(0, -radius * 0.7, radius * 0.29, radius * 0.54, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.31, 0, Math.PI * 2);
+        ctx.fillStyle = "#f4d94e";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawThorn(x, y, radius, rotation) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.fillStyle = "#ff7468";
+        ctx.beginPath();
+        ctx.moveTo(0, -radius);
+        ctx.lineTo(radius * 0.42, -radius * 0.1);
+        ctx.lineTo(radius, 0);
+        ctx.lineTo(radius * 0.42, radius * 0.1);
+        ctx.lineTo(0, radius);
+        ctx.lineTo(-radius * 0.42, radius * 0.1);
+        ctx.lineTo(-radius, 0);
+        ctx.lineTo(-radius * 0.42, -radius * 0.1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPlayer() {
+        const y = game.height - 43;
+        ctx.save();
+        ctx.shadowColor = "#e8ff43";
+        ctx.shadowBlur = 18;
+        drawFlower(game.playerX, y - 10, 15, "#f7f8f2");
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#e8ff43";
+        ctx.beginPath();
+        ctx.roundRect(game.playerX - 26, y + 7, 52, 8, 4);
+        ctx.fill();
+        ctx.fillStyle = "#252a12";
+        ctx.beginPath();
+        ctx.arc(game.playerX - 7, y + 11, 1.4, 0, Math.PI * 2);
+        ctx.arc(game.playerX + 7, y + 11, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function draw() {
+        if (!ctx || !game.width || !game.height) return;
+        ctx.clearRect(0, 0, game.width, game.height);
+        for (const item of game.items) {
+          if (item.type === "thorn") drawThorn(item.x, item.y, 13, item.phase);
+          else if (item.type === "star") {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            ctx.rotate(item.phase);
+            ctx.fillStyle = "#e8ff43";
+            ctx.shadowColor = "#e8ff43";
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            for (let point = 0; point < 10; point++) {
+              const radius = point % 2 === 0 ? 12 : 5;
+              const angle = -Math.PI / 2 + point * Math.PI / 5;
+              ctx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          } else drawFlower(item.x, item.y, 12, "#f7f8f2", item.phase);
+        }
+        drawPlayer();
+      }
+
+      function frame(now) {
+        const delta = Math.min((now - (game.lastFrame || now)) / 1000, 0.05);
+        game.lastFrame = now;
+        if (game.mode === "playing") {
+          game.elapsed += delta;
+          game.timeLeft = Math.max(0, 30 - game.elapsed);
+          game.spawnClock += delta;
+          const spawnEvery = Math.max(0.38, 0.92 - game.elapsed * 0.012);
+          if (game.spawnClock >= spawnEvery) {
+            spawnItem();
+            game.spawnClock = 0;
+          }
+
+          const playerY = game.height - 53;
+          for (const item of game.items) {
+            item.y += item.speed * delta;
+            item.phase += delta * (item.type === "thorn" ? 1.5 : 0.7);
+            if (item.type === "thorn" && !item.hit && item.y >= playerY - 8 && item.y <= playerY + 10 && Math.abs(item.x - game.playerX) < 27) {
+              item.hit = true;
+              game.lives -= 1;
+              announcer.textContent = `${game.lives} ${game.lives === 1 ? "vida" : "vidas"} restantes.`;
+              if (game.lives <= 0) {
+                finishGame("¡Las espinas te alcanzaron!");
+                break;
+              }
+            } else if (item.type !== "thorn" && !item.caught && item.y >= playerY - 8 && item.y <= playerY + 10 && Math.abs(item.x - game.playerX) < 30) {
+              item.caught = true;
+              game.score += item.type === "star" ? 25 : 10;
+              if (game.score > game.best) game.best = game.score;
+            }
+          }
+          game.items = game.items.filter(item => item.y < game.height + 24 && !item.caught && !item.hit);
+          updateHud();
+          if (game.timeLeft <= 0) finishGame("¡Se acabó el tiempo!");
+        }
+        draw();
+        window.requestAnimationFrame(frame);
+      }
+
+      function placePlayer(event) {
+        if (game.mode !== "playing") return;
+        const bounds = canvas.getBoundingClientRect();
+        game.playerX = clamp(event.clientX - bounds.left, 28, game.width - 28);
+      }
+
+      startButton.addEventListener("click", startGame);
+      document.getElementById("restart-button").addEventListener("click", startGame);
+      canvas.addEventListener("pointerdown", event => {
+        canvas.setPointerCapture(event.pointerId);
+        placePlayer(event);
+      });
+      canvas.addEventListener("pointermove", placePlayer);
+      document.getElementById("left-button").addEventListener("click", () => movePlayer(-38));
+      document.getElementById("right-button").addEventListener("click", () => movePlayer(38));
+
+      window.addEventListener("keydown", event => {
+        if (["ArrowLeft", "ArrowRight", "a", "A", "d", "D"].includes(event.key)) event.preventDefault();
+        if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") movePlayer(-38);
+        if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") movePlayer(38);
+        if ((event.key === "Enter" || event.key === " ") && game.mode !== "playing") {
+          event.preventDefault();
+          startGame();
+        }
+      });
+
+      new ResizeObserver(resizeCanvas).observe(board);
+      resizeCanvas();
+      updateHud();
+      window.requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
