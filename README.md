@@ -32,7 +32,7 @@
 <br/>
 
 <div align="center">
-  <img src="./retro-terminal.svg" alt="datos del perfil" width="100%"/>
+  <img src="./chispa-catch.svg" alt="Animación SVG de Chispa atrapando margaritas y esquivando espinas en Chispa Catch" width="100%"/>
 </div>
 
 <br/>
@@ -181,12 +181,6 @@ Un espacio de juegos arcade que reúne diversión y experimentación visual.
 </td>
 </tr>
 </table>
-
----
-
-<div align="center">
-  <img src="./2048-terminal.svg" alt="Animación SVG de Chispa atrapando margaritas y esquivando espinas en Chispa Catch" width="100%"/>
-</div>
 
 ---
 
